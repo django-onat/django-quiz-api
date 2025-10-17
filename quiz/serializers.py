@@ -5,4 +5,5 @@ from .models import Quiz
 class QuizSerializer(serializers.ModelSerializer):
     class Meta:
         model = Quiz
-        fields = ['id', 'title', 'description', 'created_at']
+        fields = ['id', 'creator', 'title', 'description', 'created_at']
+        read_only_fields = ['creator']

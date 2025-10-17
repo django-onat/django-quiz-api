@@ -1,8 +1,15 @@
 from rest_framework import generics
+from rest_framework.permissions import IsAuthenticated
 from .models import Quiz
 from .serializers import QuizSerializer
 
 
 class QuizView(generics.ListCreateAPIView):
-    queryset = Quiz.objects.all()
     serializer_class = QuizSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Quiz.objects.filter(creator=self.request.user)
+
+    def perform_create(self, serializer):
+        serializer.save(creator=self.request.user)
