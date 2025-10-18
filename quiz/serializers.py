@@ -75,3 +75,50 @@ class AcceptInvitationResponseSerializer(serializers.Serializer):
     quiz_id = serializers.UUIDField(read_only=True)
     quiz_title = serializers.CharField(read_only=True)
     quiz_description = serializers.CharField(read_only=True)
+
+
+class ParticipantAnswerSerializer(serializers.ModelSerializer):
+    """
+    Serializes answers for quiz participants without revealing which answer is correct.
+    Used during quiz taking to prevent cheating.
+    """
+    class Meta:
+        model = Answer
+        fields = ['id', 'text']
+
+
+class ParticipantQuestionSerializer(serializers.ModelSerializer):
+    """
+    Serializes questions with their answers for quiz participants.
+    Uses ParticipantAnswerSerializer to hide correct answer information.
+    """
+    answers = ParticipantAnswerSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Question
+        fields = ['id', 'text', 'order', 'answers']
+
+
+class StartQuizResponseSerializer(serializers.Serializer):
+    session_id = serializers.UUIDField(read_only=True)
+    quiz_id = serializers.UUIDField(read_only=True)
+    quiz_title = serializers.CharField(read_only=True)
+    quiz_description = serializers.CharField(read_only=True)
+    questions = ParticipantQuestionSerializer(many=True, read_only=True)
+
+
+class SubmitAnswerRequestSerializer(serializers.Serializer):
+    question_id = serializers.UUIDField()
+    answer_id = serializers.UUIDField()
+
+
+class SubmitAnswerResponseSerializer(serializers.Serializer):
+    message = serializers.CharField(read_only=True)
+    question_id = serializers.UUIDField(read_only=True)
+
+
+class CompleteQuizResponseSerializer(serializers.Serializer):
+    message = serializers.CharField(read_only=True)
+    score = serializers.DecimalField(max_digits=5, decimal_places=2, read_only=True)
+    correct_answers = serializers.IntegerField(read_only=True)
+    total_questions = serializers.IntegerField(read_only=True)

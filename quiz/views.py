@@ -1,15 +1,20 @@
 from django.shortcuts import get_object_or_404
 from django.db import IntegrityError
+from django.db.models import Count
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from .models import Quiz, Question, Answer, QuizInvitation
+from .models import Quiz, Question, Answer, QuizInvitation, QuizSession, QuizResponse
 from .serializers import (
     QuizSerializer, QuestionSerializer, AnswerSerializer, QuizInvitationSerializer,
     SendInvitationRequestSerializer, SendInvitationResponseSerializer,
-    ParticipantQuizSerializer, AcceptInvitationResponseSerializer
+    ParticipantQuizSerializer, AcceptInvitationResponseSerializer,
+    StartQuizResponseSerializer, SubmitAnswerRequestSerializer,
+    SubmitAnswerResponseSerializer, CompleteQuizResponseSerializer
 )
+from .services import QuizService
 
 
 class QuizView(generics.ListCreateAPIView):
@@ -150,3 +155,141 @@ class ParticipantQuizzesView(generics.ListAPIView):
             accepted_by=self.request.user,
             accepted=True
         ).select_related('quiz')
+
+
+class StartQuizView(APIView):
+    """Participant starts a quiz"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, quiz_pk):
+        invitation = QuizInvitation.objects.filter(
+            quiz_id=quiz_pk,
+            accepted_by=request.user,
+            accepted=True
+        ).first()
+
+        if not invitation:
+            return Response(
+                {'error': 'You don\'t have access to this quiz'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        session = QuizSession.objects.filter(
+            quiz_id=quiz_pk,
+            participant=request.user
+        ).first()
+
+        if session and session.is_completed:
+            return Response(
+                {'error': 'Quiz already completed'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        created = False
+        if not session:
+            session = QuizSession.objects.create(
+                quiz_id=quiz_pk,
+                participant=request.user,
+                invitation=invitation
+            )
+            created = True
+
+        quiz = get_object_or_404(
+            Quiz.objects.prefetch_related('questions__answers'),
+            pk=quiz_pk
+        )
+
+        response_data = {
+            'session_id': session.id,
+            'quiz_id': quiz.id,
+            'quiz_title': quiz.title,
+            'quiz_description': quiz.description,
+            'questions': quiz.questions.all()
+        }
+
+        serializer = StartQuizResponseSerializer(response_data)
+        status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
+        return Response(serializer.data, status=status_code)
+
+
+class SubmitAnswerView(APIView):
+    """Participant submits an answer to a question"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, session_pk):
+        request_serializer = SubmitAnswerRequestSerializer(data=request.data)
+        if not request_serializer.is_valid():
+            return Response(request_serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        question_id = request_serializer.validated_data['question_id']
+        answer_id = request_serializer.validated_data['answer_id']
+
+        session = get_object_or_404(
+            QuizSession.objects.select_related('quiz'),
+            pk=session_pk,
+            participant=request.user,
+            is_completed=False
+        )
+
+        question = get_object_or_404(
+            Question,
+            pk=question_id,
+            quiz=session.quiz
+        )
+
+        answer = get_object_or_404(
+            Answer,
+            pk=answer_id,
+            question_id=question_id
+        )
+
+        try:
+            QuizResponse.objects.create(
+                session=session,
+                question=question,
+                answer=answer
+            )
+        except IntegrityError:
+            return Response(
+                {'error': 'Question already answered'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        response_data = {
+            'message': 'Answer submitted',
+            'question_id': question_id
+        }
+        serializer = SubmitAnswerResponseSerializer(response_data)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class CompleteQuizView(APIView):
+    """Participant completes a quiz and gets their score"""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request, session_pk):
+        session = get_object_or_404(
+            QuizSession.objects.select_related('quiz').annotate(
+                total_questions=Count('quiz__questions')
+            ),
+            pk=session_pk,
+            participant=request.user,
+            is_completed=False
+        )
+
+        score_data = QuizService.calculate_score(session)
+
+        session.score = score_data['score']
+        session.is_completed = True
+        session.completed_at = timezone.now()
+        session.save()
+
+        response_data = {
+            'message': 'Quiz completed',
+            'score': score_data['score'],
+            'correct_answers': score_data['correct_answers'],
+            'total_questions': score_data['total_questions']
+        }
+
+        serializer = CompleteQuizResponseSerializer(response_data)
+        return Response(serializer.data, status=status.HTTP_200_OK)
