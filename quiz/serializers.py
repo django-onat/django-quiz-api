@@ -7,7 +7,7 @@ User = get_user_model()
 
 
 class AnswerSerializer(serializers.ModelSerializer):
-    """For creators includes is_correct"""
+    """For creators, includes is_correct field"""
 
     class Meta:
         model = Answer
@@ -61,8 +61,8 @@ class SendInvitationResponseSerializer(serializers.ModelSerializer):
 class ParticipantQuizSerializer(serializers.ModelSerializer):
     """
     This serializer returns the data that is allowed for the participant to see.
-    Has two calculated fields, one get_status, that checks whether the quiz is accepted, and one checking the status
-    of the quiz.
+    Has two calculated fields: 'accepted' checks whether the invitation was accepted,
+    and 'status' checks the current state of the quiz session.
     """
     quiz_id = serializers.UUIDField(source='quiz.id', read_only=True)
     title = serializers.CharField(source='quiz.title', read_only=True)
@@ -94,7 +94,7 @@ class ParticipantQuizSerializer(serializers.ModelSerializer):
 class ParticipantAnswerSerializer(serializers.ModelSerializer):
     """
     Same as the Answer serializer, however we hide is_correct to prevent the participant
-    from accessing the correct answers
+    from accessing the correct answers.
     """
 
     class Meta:
@@ -104,8 +104,8 @@ class ParticipantAnswerSerializer(serializers.ModelSerializer):
 
 class ParticipantQuestionSerializer(serializers.ModelSerializer):
     """
-    This is used to serialize the questions however hides the correct answers
-    as it uses ParticipantAnswerSerializer
+    This is used to serialize the questions but hides the correct answers
+    as it uses ParticipantAnswerSerializer.
     """
     answers = ParticipantAnswerSerializer(many=True, read_only=True)
 
@@ -186,7 +186,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 class UserSerializer(serializers.ModelSerializer):
     """
-    return django user details (to use in a profile page for example).
+    Returns Django user details (to use in a profile page for example).
     """
 
     class Meta:

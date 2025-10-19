@@ -34,10 +34,10 @@ class Quiz(models.Model):
 
 class Question(models.Model):
     """
-    We keep the question order (in order to know in which order to ask the questions. Might be problematic to change the
-    order, can be improved by steps (instead of keeping direct order), we currently don't check for conflicts of two
-    questions having the same order, however id makes sure to keep the same ordering if two questions have
-    the same order.
+    We keep the question order to know in which order to ask the questions. Might be problematic to change the
+    order, can be improved by steps (instead of keeping direct order). We currently don't check for conflicts of two
+    questions having the same order, however the id ensures consistent ordering if two questions have
+    the same order value.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='questions')
@@ -63,8 +63,8 @@ class Answer(models.Model):
 
 class QuizInvitation(models.Model):
     """
-    Invitation for the quiz (ideally) sent to participant's email however for now it's just a mapping of email and quiz.
-    We don't have an email confirmation system yet so for this assignment any user can claim the email address
+    Invitation for the quiz, ideally sent to participant's email. However, for now it's just a mapping of email and quiz.
+    We don't have an email confirmation system yet, so for this assignment any user can claim the email address
     and take the quiz. Only one quiz invitation per email allowed.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -85,8 +85,8 @@ class QuizInvitation(models.Model):
 
 class QuizSession(models.Model):
     """
-    Model to keep track of the Quiz session that a participant takes, also acts as the submission model.
-    Unique constraints limits the participants from taking the same quiz twice.
+    Model to keep track of the quiz session that a participant takes, also acts as the submission model.
+    Unique constraint limits participants from taking the same quiz twice.
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='sessions')

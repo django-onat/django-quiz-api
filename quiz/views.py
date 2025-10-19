@@ -120,7 +120,7 @@ class SendInvitationView(APIView):
                     quiz=quiz,
                     participant_email=email
                 )
-                # We would normally send invitation.token link via email here, I haven't set this flow up, considering
+                # We would normally send an invitation token link via email here. I haven't set this flow up, considering
                 # it would be out of the scope of the assignment.
                 invitation_data = SendInvitationResponseSerializer(invitation).data
                 invitations.append(invitation_data)

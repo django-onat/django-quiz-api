@@ -7,8 +7,8 @@ from rest_framework.test import APIClient
 from quiz.models import Quiz, Question, Answer, QuizInvitation, QuizSession, QuizResponse
 
 """
-For the API tests, I omitted testing things that drf already promises and mapped the functional requirements 1:1
-for each test case
+For the API tests, I omitted testing things that DRF already promises and mapped the functional requirements 1:1
+for each test case.
 """
 
 User = get_user_model()
@@ -73,7 +73,7 @@ class TestQuizCreator:
         """As a quiz creator, I want to check up on the progress of the quiz"""
         quiz = Quiz.objects.create(title='Math Quiz', description='Difficult Math Questions', creator=creator)
 
-        # Create two participant.
+        # Create two participants.
         completed_participant = User.objects.create_user(username='completed', email='completed@test.com',
                                                          password='pass')
         active_participant = User.objects.create_user(username='active', email='active@test.com', password='pass')
@@ -154,15 +154,15 @@ class TestQuizCreator:
         assert data[0]['id'] == str(my_quiz.id)
         assert data[0]['title'] == 'Algebra Quiz'
 
-        # Try to access other others quizzes
+        # Try to access other's quizzes
         detail_url = reverse('quiz-detail', kwargs={'pk': other_quiz.id})
         response = creator_client.get(detail_url)
         assert response.status_code == 404
 
-        # Try to delete others quizzes
+        # Try to delete other's quizzes
         response = creator_client.delete(detail_url)
         assert response.status_code == 404
-        assert Quiz.objects.filter(id=other_quiz.id).exists()  # to ensure it still exist on the DB
+        assert Quiz.objects.filter(id=other_quiz.id).exists()  # to ensure it still exists in the DB
 
 
 @pytest.mark.django_db
