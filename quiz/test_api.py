@@ -196,7 +196,7 @@ class TestQuizParticipant:
         Answer.objects.create(question=question, text='5', is_correct=False)
 
         # Create and accept invitation
-        invitation = QuizInvitation.objects.create(
+        QuizInvitation.objects.create(
             quiz=quiz,
             participant_email=participant.email,
             accepted_by=participant

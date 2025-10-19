@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project provides a backend for building a simple multi-choice quiz application. 
+This project provides a backend for building a simple multi-choice quiz application.
 
 ## Tech Stack
 
@@ -53,6 +53,7 @@ docker-compose exec django-backend pytest quiz/test_api.py -v
 ```
 
 ## Project Structure
+
 ```
 quiz/
 ├── models.py          
@@ -66,6 +67,7 @@ quiz/
 ## Key Features
 
 What we can do with this API:
+
 - CRUD operations for quizzes, questions, and answers
 - Track user sessions and quiz progress
 - View quiz results and invitation acceptance statistics
@@ -82,7 +84,7 @@ Since the development time was limited, I tried to focus on implementing base fe
 I went for the quick wins and valid security concerns.
 
 Utilizing DRF serializers as much as I can, I kept a uniform structure, while not losing on data validation.
-I was planning to initially use a token based access system for the quizzes, however, 
+I was planning to initially use a token based access system for the quizzes, however,
 as I didn't want to create an actual email flow, this became problematic. I instead went with creating a basic user
 authentication system. Since we're not verifying user emails, this system isn't safe in its current form,
 however I think it's a better demo this way.
@@ -93,23 +95,29 @@ not being supported, the quiz view lacks the answers (Choices) for the questions
 I initially used IDs for the quizzes, however this is a security concern as people can query the
 endpoints incrementally. So I switched to UUIDs.
 
-I tried to push the logic to the database as much as possible and optimized the queries. 
+I tried to push the logic to the database as much as possible and optimized the queries.
 
-Separation of the quiz, question and answer was natural, it mimics the same structure used by industry leading companies. This allows viewing questions, and submitting answers one by one.
+Separation of the quiz, question and answer was natural, it mimics the same structure used by industry leading
+companies. This allows viewing questions, and submitting answers one by one.
 
-Current system allows users to continue their sessions. We're not utilizing any in-memory databases, however our accesses to the database are optimized.
+Current system allows users to continue their sessions. We're not utilizing any in-memory databases, however our
+accesses to the database are optimized.
 
 It is possible that this system can benefit from it if there would be popular quizzes that is being hit a lot.
 
 During question ordering, I wanted to have a drag and drop system for it on admin interface, however I opted out of it.
-Also haven't optimized ordering logic, switching question order is a bit more difficult currently. However, an efficient frontend system can be easily built even in its current state. 
+Also haven't optimized ordering logic, switching question order is a bit more difficult currently. However, an efficient
+frontend system can be easily built even in its current state.
 
-There were some cases where the requirements could have been interpreted multiple ways, I opted for not limiting the API if
+There were some cases where the requirements could have been interpreted multiple ways, I opted for not limiting the API
+if
 explicitly not necessary. Like not having any correct answers for a question, or having multiple correct answers.
 
 I aimed to avoid overengineering the project while following the most recently accepted best practices.
 
-For the testing I went with behavioural driven development, I have experience with Cucumber, however as this is a technical demo I found it to be overkill to use. Instead I mapped the functional requirements to the tests.
+For the testing I went with behavioural driven development, I have experience with Cucumber, however as this is a
+technical demo I found it to be overkill to use. Instead I mapped the functional requirements to the tests.
+
 ## Development Commands
 
 ```bash
