@@ -77,7 +77,7 @@ class QuizInvitation(models.Model):
         ]
 
     def __str__(self):
-        return f"Invitation to {self.quiz.title} for {self.participant_email}"
+        return f"Invitation to take {self.quiz.title} for {self.participant_email}"
 
 
 class QuizSession(models.Model):
