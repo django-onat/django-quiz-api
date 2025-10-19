@@ -2,7 +2,7 @@
 
 ## Overview
 
-This project provides backend for building a simple multi-choice quiz application. 
+This project provides a backend for building a simple multi-choice quiz application. 
 
 ## Tech Stack
 
@@ -10,9 +10,9 @@ This project provides backend for building a simple multi-choice quiz applicatio
 - Django REST Framework
 - PostgreSQL
 - Docker & Docker Compose
-- JWT Authentication through (djangorestframework-simplejwt)
+- JWT Authentication (djangorestframework-simplejwt)
 - drf-spectacular (for API documentation)
-- pytest & pytest-django (for testing the api)
+- pytest & pytest-django (for testing the API)
 
 ## Requirements
 
@@ -66,14 +66,14 @@ quiz/
 ## Key Features
 
 What we can do with this API:
-- CRUD operations for quizzes, answers, questions
-- Keeping track of user sessions
-- Viewing result of the quizzes, checking how many people accepted invitations
-- User registration and login system
+- CRUD operations for quizzes, questions, and answers
+- Track user sessions and quiz progress
+- View quiz results and invitation acceptance statistics
+- User registration and authentication
 
 ## API Endpoints
 
-API endpoints are best viewed through swagger ( using drf-spectacular )
+API endpoints are best viewed through Swagger (using drf-spectacular):
 http://localhost:8000/api/schema/swagger-ui/
 
 ## Design Decisions
@@ -81,17 +81,17 @@ http://localhost:8000/api/schema/swagger-ui/
 Since the development time was limited, I tried to focus on implementing base features as effectively as possible.
 I went for the quick wins and valid security concerns.
 
-Utilizing drf serializers to as much as I can, I kept a uniform structure, while not losing on data validation.
+Utilizing DRF serializers as much as I can, I kept a uniform structure, while not losing on data validation.
 I was planning to initially use a token based access system for the quizzes, however, 
 as I didn't want to create an actual email flow, this became problematic. I instead went with creating a basic user
 authentication system. Since we're not verifying user emails, this system isn't safe in its current form,
 however I think it's a better demo this way.
 
-Instead of building an admin panel from ground up, I used the django admin panel. Due to nested inlines 
-not being supported quiz view lacks the answers (Choices) for the questions
+Instead of building an admin panel from ground up, I used the Django admin panel. Due to nested inlines
+not being supported, the quiz view lacks the answers (Choices) for the questions
 
-I initially used id's for the quizzes, however this is a security concern as people can query the 
-endpoints incrementally. So I switched for UUID.
+I initially used IDs for the quizzes, however this is a security concern as people can query the
+endpoints incrementally. So I switched to UUIDs.
 
 I tried to push the logic to the database as much as possible and optimized the queries. 
 
@@ -102,9 +102,9 @@ Current system allows users to continue their sessions. We're not utilizing any 
 It is possible that this system can benefit from it if there would be popular quizzes that is being hit a lot.
 
 During question ordering, I wanted to have a drag and drop system for it on admin interface, however I opted out of it.
-Also haven't optimized ordering logic, switching question order is bit more difficult currently. However, an efficient frontend system can be easily built even in it's current state. 
+Also haven't optimized ordering logic, switching question order is a bit more difficult currently. However, an efficient frontend system can be easily built even in its current state. 
 
-There were some cases where the requirements could have interpreted multiple ways, I opted for not limiting the api if 
+There were some cases where the requirements could have been interpreted multiple ways, I opted for not limiting the API if
 explicitly not necessary. Like not having any correct answers for a question, or having multiple correct answers.
 
 I aimed to avoid overengineering the project while following the most recently accepted best practices.
