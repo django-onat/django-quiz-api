@@ -1,6 +1,7 @@
 import uuid
-from django.db import models
+
 from django.contrib.auth import get_user_model
+from django.db import models
 
 User = get_user_model()
 
@@ -15,6 +16,7 @@ Quiz
 | - - - Answer 2 [correct]
 
 """
+
 
 class Quiz(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -68,7 +70,8 @@ class QuizInvitation(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='invitations')
     participant_email = models.EmailField()
-    accepted_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='accepted_invitations')
+    accepted_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True,
+                                    related_name='accepted_invitations')
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
