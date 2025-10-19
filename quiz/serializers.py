@@ -29,8 +29,8 @@ class QuestionSerializer(serializers.ModelSerializer):
 class QuizSerializer(serializers.ModelSerializer):
     """
     Complete quiz view for creators.
-     Includes everything, all questions and answers without omitting correct answers
-     """
+    Includes everything, all questions and answers without omitting correct answers.
+    """
     questions = QuestionSerializer(many=True, read_only=True)
 
     class Meta:
@@ -43,7 +43,7 @@ class SendInvitationRequestSerializer(serializers.Serializer):
     Convenience method for checking whether the invitations are actually an email and exist.
     """
     emails = serializers.ListField(child=serializers.EmailField(), min_length=1,
-        error_messages={'min_length': 'Please provide at least one email address'})
+                                   error_messages={'min_length': 'Please provide at least one email address'})
 
 
 class SendInvitationResponseSerializer(serializers.ModelSerializer):
@@ -60,7 +60,7 @@ class SendInvitationResponseSerializer(serializers.ModelSerializer):
 
 class ParticipantQuizSerializer(serializers.ModelSerializer):
     """
-    This serializer returns brings the data that is allowed for the participant to see.
+    This serializer returns the data that is allowed for the participant to see.
     Has two calculated fields, one get_status, that checks whether the quiz is accepted, and one checking the status
     of the quiz.
     """
@@ -176,7 +176,7 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         user = User.objects.create_user(username=validated_data['username'], email=validated_data['email'],
-            password=validated_data['password'])
+                                        password=validated_data['password'])
         return user
 
     class Meta:
