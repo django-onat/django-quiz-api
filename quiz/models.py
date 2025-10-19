@@ -41,7 +41,7 @@ class Question(models.Model):
 class Answer(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     question = models.ForeignKey(Question, on_delete=models.CASCADE, related_name='answers')
-    text = models.CharField(max_length=255)
+    text = models.TextField()
     is_correct = models.BooleanField(default=False)
 
     def __str__(self):
@@ -53,7 +53,6 @@ class QuizInvitation(models.Model):
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='invitations')
     participant_email = models.EmailField()
     token = models.CharField(max_length=32, unique=True, default=generate_invitation_token, editable=False)
-    accepted = models.BooleanField(default=False)
     accepted_by = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name='quiz_invitations')
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -71,7 +70,6 @@ class QuizSession(models.Model):
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='sessions')
     participant = models.ForeignKey(User, on_delete=models.CASCADE, related_name='quiz_sessions')
     invitation = models.ForeignKey(QuizInvitation, on_delete=models.CASCADE, related_name='sessions')
-    is_completed = models.BooleanField(default=False)
     score = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)

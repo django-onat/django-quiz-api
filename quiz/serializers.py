@@ -28,8 +28,8 @@ class QuizSerializer(serializers.ModelSerializer):
 class QuizInvitationSerializer(serializers.ModelSerializer):
     class Meta:
         model = QuizInvitation
-        fields = ['id', 'quiz', 'participant_email', 'token', 'accepted', 'accepted_by', 'created_at']
-        read_only_fields = ['quiz', 'token', 'accepted', 'accepted_by', 'created_at']
+        fields = ['id', 'quiz', 'participant_email', 'token', 'accepted_by', 'created_at']
+        read_only_fields = ['quiz', 'token', 'accepted_by', 'created_at']
 
 
 class SendInvitationRequestSerializer(serializers.Serializer):
@@ -65,7 +65,7 @@ class ParticipantQuizSerializer(serializers.ModelSerializer):
     def get_status(self, obj):
         try:
             session = QuizSession.objects.get(quiz=obj.quiz, participant=obj.accepted_by)
-            return 'completed' if session.is_completed else 'in_progress'
+            return 'completed' if session.completed_at else 'in_progress'
         except QuizSession.DoesNotExist:
             return 'not_started'
 

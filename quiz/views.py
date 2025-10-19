@@ -125,13 +125,12 @@ class AcceptInvitationView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        if invitation.accepted:
+        if invitation.accepted_by:
             return Response(
                 {'error': 'Invitation already accepted'},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        invitation.accepted = True
         invitation.accepted_by = request.user
         invitation.save()
 
@@ -152,8 +151,7 @@ class ParticipantQuizzesView(generics.ListAPIView):
 
     def get_queryset(self):
         return QuizInvitation.objects.filter(
-            accepted_by=self.request.user,
-            accepted=True
+            accepted_by=self.request.user
         ).select_related('quiz')
 
 
@@ -164,8 +162,7 @@ class StartQuizView(APIView):
     def post(self, request, quiz_pk):
         invitation = QuizInvitation.objects.filter(
             quiz_id=quiz_pk,
-            accepted_by=request.user,
-            accepted=True
+            accepted_by=request.user
         ).first()
 
         if not invitation:
@@ -179,7 +176,7 @@ class StartQuizView(APIView):
             participant=request.user
         ).first()
 
-        if session and session.is_completed:
+        if session and session.completed_at:
             return Response(
                 {'error': 'Quiz already completed'},
                 status=status.HTTP_400_BAD_REQUEST
@@ -228,7 +225,7 @@ class SubmitAnswerView(APIView):
             QuizSession.objects.select_related('quiz'),
             pk=session_pk,
             participant=request.user,
-            is_completed=False
+            completed_at__isnull=True
         )
 
         question = get_object_or_404(
